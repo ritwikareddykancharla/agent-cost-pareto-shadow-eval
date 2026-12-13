@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from paretoshadow import stats
 from paretoshadow.shadow import replay
 from paretoshadow.shadow.detectors import calibrate_cusum_h
 from paretoshadow.shadow.stream import SHADOW_FRACTION, WINDOW, load_arrivals
@@ -53,10 +54,9 @@ def main() -> None:
     ap.add_argument("--incumbent", default="")
     args = ap.parse_args()
     res_dir = Path(args.results)
-    pareto = json.loads((res_dir / "pareto.json").read_text())
     grid = json.loads((res_dir / "outcome_grid.json").read_text())
     configs = grid["configs"]
-    inc_name = args.incumbent or pareto["selected"]
+    inc_name = args.incumbent or replay.shadow_incumbent(grid)
     inc = configs.index(inc_name)
     Y = np.array(grid["correct"], dtype=float)
     domains = np.array(grid["domains"])
@@ -73,6 +73,8 @@ def main() -> None:
     out: dict = {
         "question": "How quickly does a sequential test on 5% shadow traffic detect a regression, and how often does it alarm when there is none?",
         "incumbent": inc_name,
+        "incumbent_rule": "the Project 9 selection rule (95% of the best) applied to the configurations with at least"
+        " two recorded runs per task, because the A/A replay draws the two versions from different recorded runs",
         "incumbent_accuracy": pct(np.nanmean(y_inc)),
         "stream": {
             "source": "WildChat-1M shard 7 request timestamps (allenai/WildChat-1M@f12f35c)",
@@ -195,7 +197,12 @@ def main() -> None:
 
     # 6. Real candidates: the other recorded configurations shadowed from the start.
     real = []
-    paired = {p["config"]: p for p in pareto["paired_vs_selected"]} if inc_name == pareto["selected"] else {}
+    g = stats.Grid(
+        configs,
+        grid["task_ids"],
+        np.array(grid["clusters"]),
+        **{k: np.array(grid[k], dtype=float) for k in ("correct", "cost", "latency", "side_effect")},
+    )
     for k, c in enumerate(configs):
         if c == inc_name:
             continue
@@ -205,12 +212,12 @@ def main() -> None:
         )
         # With delta 0 the replay treats every alarm as false; here the candidate truly differs,
         # so read "false_alarm" as "alarm at any time" (onset is the start of the run).
-        offline = paired.get(c)
+        dlt, lo, hi = stats.paired_diff(g, k, inc, B=1000)
         real.append(
             {
                 "candidate": c,
-                "offline_delta_vs_incumbent": offline and offline["delta"],
-                "offline_ci": offline and offline["ci"],
+                "offline_delta_vs_incumbent": pct(dlt),
+                "offline_ci": [pct(lo), pct(hi)],
                 "alarm_within_7d": pct(summ["cusum"]["false_alarm"]),
             }
         )

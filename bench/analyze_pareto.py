@@ -102,16 +102,8 @@ def main() -> None:
         b1 = bs1 if rl is rule else stats.bootstrap(g, rl, B=args.B, single_run=True, seed=stats.SEED + 1)
         per_run = []
         for r in range(g.n_runs):
-            sl = slice(r, r + 1)
-            gr = stats.Grid(
-                g.configs,
-                g.task_ids,
-                g.clusters,
-                g.correct[:, :, sl],
-                g.cost[:, :, sl],
-                g.latency[:, :, sl],
-                g.side_effect[:, :, sl],
-            )
+            # run r of every configuration; one run only of a configuration run once
+            gr = stats.take_runs(g, np.full((len(configs), len(g.task_ids)), r))
             m = stats.point_metrics(gr)
             per_run.append(configs[rl.select(m["accuracy"], m["cost_per_task"])])
         rules_out.append(

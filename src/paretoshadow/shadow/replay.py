@@ -31,6 +31,18 @@ class Bank:
     same_config: bool  # A/A: candidate and incumbent are the same configuration
     domain: np.ndarray
 
+    def __post_init__(self) -> None:
+        # Keep only runs recorded for every task: the outcome grid pads configurations run fewer
+        # times than the others with NaN columns.
+        for name in ("inc", "cand"):
+            a = np.asarray(getattr(self, name), dtype=float)
+            a = a[:, ~np.isnan(a).any(axis=0)]
+            if a.shape[1] == 0:
+                raise ValueError(f"{name}: no run recorded for every task")
+            object.__setattr__(self, name, a)
+        if self.same_config and self.inc.shape[1] < 2:
+            raise ValueError("an A/A bank needs at least two recorded runs")
+
 
 @dataclass(frozen=True)
 class Scenario:
@@ -195,3 +207,19 @@ def simulate(
     for r in res:
         r.pop("times", None)
     return summ, res
+
+
+def shadow_incumbent(outcome_grid: dict, kind: str = "relative", fraction: float = 0.95) -> str:
+    """The incumbent for the shadow study: the selection rule applied to the configurations that
+    have at least two recorded runs per task. The A/A replay draws the incumbent's and the
+    candidate's outcomes from different recorded runs, so a configuration run once cannot serve."""
+    from paretoshadow.stats import Rule
+
+    correct = np.array(outcome_grid["correct"], dtype=float)  # [config, task, run]
+    runs = (~np.isnan(correct)).any(axis=1).sum(axis=1)
+    keep = np.where(runs >= 2)[0]
+    if len(keep) == 0:
+        raise ValueError("no configuration has two or more runs per task")
+    acc = np.array([np.nanmean(correct[i]) for i in keep])
+    cost = np.array([np.nanmean(np.array(outcome_grid["cost"], dtype=float)[i]) for i in keep])
+    return outcome_grid["configs"][int(keep[Rule(kind, fraction).select(acc, cost)])]

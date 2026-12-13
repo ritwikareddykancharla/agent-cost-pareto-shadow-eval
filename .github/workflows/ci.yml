@@ -1,0 +1,32 @@
+name: CI
+
+# Offline with respect to models: no cloud credentials, the agent tests use a scripted model.
+# The WorkBench tables are downloaded from GitHub at the pinned commit and checked by SHA-256;
+# the WildChat arrival times are committed in bench/data/.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --frozen
+      - name: WorkBench data (pinned, checksummed)
+        run: uv run python bench/fetch_data.py --skip-wildchat
+      - name: Lint
+        run: |
+          uv run ruff check src tests bench doc
+          uv run ruff format --check src tests bench
+      - name: Test
+        run: uv run pytest -q
+      - name: README tables match the results files
+        run: |
+          uv run python bench/render_readme.py
+          git diff --exit-code README.md

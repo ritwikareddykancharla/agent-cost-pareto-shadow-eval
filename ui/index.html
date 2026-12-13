@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choosing an agent configuration by cost and accuracy on WorkBench with intervals on both axes, and detecting a regression in a candidate version from 5% shadow traffic on a replayed request log.">
+  <title>Cost-accuracy selection of agent configurations and sequential shadow evaluation</title>
+  <script>try{var q=new URLSearchParams(location.search).get("theme");if(q)localStorage.setItem("theme",q);var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23155e75%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+<header class="site"><div class="bar">
+  <a class="brand" href="#top"><span class="mark">PS</span><span class="name">agent-cost-pareto-shadow-eval</span></a>
+  <nav aria-label="Links">
+    <a href="https://github.com/ritwikareddykancharla/agent-cost-pareto-shadow-eval">GitHub</a>
+    <a href="https://github.com/ritwikareddykancharla/agent-cost-pareto-shadow-eval#readme">README</a>
+    <a href="https://github.com/ritwikareddykancharla/agent-cost-pareto-shadow-eval/blob/main/doc/architecture.svg">Architecture</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+
+<main><div class="wrap">
+  <header class="post-head">
+    <p class="eyebrow">Agent evaluation, two studies</p>
+    <h1 class="post-title">Choosing an agent configuration by cost and accuracy, then checking a new version on shadow traffic</h1>
+    <p class="meta" id="meta"><span>WorkBench, 138 tasks</span><span>Amazon Bedrock, us-west-2</span><span>WildChat-1M request timestamps</span></p>
+    <div class="toc"><a class="chip" href="#pareto">Pareto plane</a><a class="chip" href="#configs">Configurations</a><a class="chip" href="#errors9">Failures</a><a class="chip" href="#timeline">Shadow run</a><a class="chip" href="#detect">Detection</a><a class="chip" href="#spend">Spend</a><a class="chip" href="#limits">Not verified</a></div>
+  </header>
+
+  <div class="post-grid">
+    <aside class="side" aria-label="Contents">
+      <p class="side-k"><span>Contents</span><span class="side-pct" aria-hidden="true">0%</span></p>
+      <div class="side-bar" aria-hidden="true"><i></i></div>
+      <ol class="side-list">
+        <li><a href="#pareto"><span class="sn">P9</span><span>Pareto plane and selection</span></a></li>
+        <li><a href="#configs"><span class="sn">P9</span><span>Configurations</span></a></li>
+        <li><a href="#errors9"><span class="sn">P9</span><span>Failure categories</span></a></li>
+        <li><a href="#timeline"><span class="sn">P10</span><span>A shadow run</span></a></li>
+        <li><a href="#detect"><span class="sn">P10</span><span>Detection against regression size</span></a></li>
+        <li><a href="#volume"><span class="sn">P10</span><span>Traffic and grader noise</span></a></li>
+        <li><a href="#spend"><span class="sn">--</span><span>Spend</span></a></li>
+        <li><a href="#limits"><span class="sn">--</span><span>What was not verified</span></a></li>
+      </ol>
+    </aside>
+
+    <div class="post-body">
+      <div class="tldr" id="abstract"><p class="tk">Abstract</p>
+        <p>Two studies share one task set and one grader. The first runs agent configurations (model and system prompt) on WorkBench workplace tasks, places them on the plane of cost per task against accuracy with intervals on both axes, and picks the cheapest configuration that reaches an accuracy target; the selection itself is bootstrapped to show how often it would change. The second replays a public log of real request timestamps as a production stream, sends 5% of requests to a candidate version in shadow, grades both versions silently and raises an alarm with a sequential test, then measures detection delay and false alarms for regressions of known size.</p>
+        <div id="abstract-results"><p class="notice">Loading results from <code>data/pareto.json</code> and <code>data/shadow.json</code>.</p></div>
+      </div>
+
+      <h2 id="pareto"><span class="num">P9</span>Pareto plane and the selection</h2>
+      <p>Each mark is one configuration: a model with the short or the full system prompt. Its position is the mean cost per task and the accuracy over all tasks and runs; the whiskers are 95% intervals from a bootstrap over task templates, and the faint cloud behind a mark is 200 of those bootstrap replicates. The line joins the configurations that no other configuration beats on both axes. The dashed line is the accuracy target of the selection rule; the ringed mark is the configuration the rule picks.</p>
+      <figure class="fig wide">
+        <div class="plate">
+          <div class="controls">
+            <fieldset><legend class="ctl-k">Horizontal axis</legend><div class="seg" id="x-seg" role="group" aria-label="Horizontal axis">
+              <button type="button" data-x="cost_per_task" aria-pressed="true">Cost per task</button><button type="button" data-x="cost_per_correct" aria-pressed="false">Cost per correct task</button>
+            </div></fieldset>
+            <fieldset><legend class="ctl-k">Selection rule</legend><div class="seg" id="rule-seg" role="group" aria-label="Selection rule"></div></fieldset>
+            <fieldset><legend class="ctl-k">Bootstrap cloud</legend><div class="seg" id="cloud-seg" role="group" aria-label="Bootstrap cloud">
+              <button type="button" data-cloud="on" aria-pressed="true">Show</button><button type="button" data-cloud="off" aria-pressed="false">Hide</button>
+            </div></fieldset>
+          </div>
+          <div class="pareto-lab">
+            <div>
+              <div id="pareto-chart"><p class="notice">Loading.</p></div>
+              <div class="legend" aria-hidden="true"><span><i class="dot fill"></i>on the frontier</span><span><i class="dot"></i>dominated</span><span><i class="dot sq"></i>short prompt (square)</span><span><i class="sw"></i>frontier</span><span><i class="sw dash red"></i>accuracy target</span></div>
+            </div>
+            <div class="stab">
+              <h3>How often each configuration is selected</h3>
+              <p class="sub" id="stab-sub">Share of bootstrap replicates in which the rule picks it. Filled bar: all runs per task. Outlined bar: one run per task, as a team that ran each configuration once would have.</p>
+              <ul class="bars" id="bars"></ul>
+              <div class="detail" id="detail" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>Figure 1.</b> <span id="fig1-cap">Accuracy against cost per task on WorkBench, with 95% template-bootstrap intervals on both axes.</span></figcaption>
+      </figure>
+
+      <h2 id="configs"><span class="num">P9</span>Configurations</h2>
+      <div id="configs-out"></div>
+
+      <h2 id="errors9"><span class="num">P9</span>Failure categories</h2>
+      <p>Each failed episode gets one category by comparing the write calls the agent made with the task's expected writes. Example traces are linked below the table.</p>
+      <div id="errors-out"></div>
+
+      <h2 id="timeline"><span class="num">P10</span>A shadow run, request by request</h2>
+      <p>The production stream is the request timestamps of WildChat-1M (users of a public chatbot, September and October 2023), replayed in order. Each request is assigned a WorkBench task, because no public log of real agent requests comes with an automatic grader, so the arrival times are real and the contents are not. A hash of the request id sends 5% of requests to the candidate in shadow; the user sees only the incumbent's answer. Both answers are graded. Only requests where exactly one version failed carry evidence, and the CUSUM statistic accumulates it until it crosses the threshold.</p>
+      <figure class="fig wide">
+        <div class="plate">
+          <div class="controls">
+            <fieldset><legend class="ctl-k">Run</legend><div class="seg" id="run-seg" role="group" aria-label="Run"></div></fieldset>
+            <div class="legend" aria-hidden="true"><span><i class="sw red"></i>only the candidate failed</span><span><i class="sw" style="border-color:var(--cobalt)"></i>only the incumbent failed</span><span><i class="sw"></i>CUSUM</span><span><i class="sw dash red"></i>threshold</span></div>
+          </div>
+          <p class="tl-head" id="tl-head"></p>
+          <div id="timeline-chart"><p class="notice">Loading.</p></div>
+          <label class="sr" for="scrub">Replay time</label>
+          <input class="scrub" id="scrub" type="range" min="0" max="1000" value="1000">
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </div>
+        <figcaption><b>Figure 2.</b> <span id="fig2-cap">Shadowed requests over the replayed window and the CUSUM statistic on the requests where the two versions disagree.</span></figcaption>
+      </figure>
+
+      <h2 id="detect"><span class="num">P10</span>Detection against regression size</h2>
+      <div id="detect-out"></div>
+
+      <h2 id="volume"><span class="num">P10</span>Traffic volume and grader noise</h2>
+      <div id="volume-out"></div>
+
+      <h2 id="spend"><span class="num">--</span>Spend</h2>
+      <div id="spend-out"></div>
+
+      <h2 id="limits"><span class="num">--</span>What was not verified</h2>
+      <ul>
+        <li>The stream's arrival times are real but its contents are benchmark tasks drawn with replacement. Real traffic has a different task mix, repeats and drifts over time.</li>
+        <li>Grading uses WorkBench ground truth, which production traffic does not have. The grader-noise table shows how detection degrades with a noisier grader such as an LLM judge; no judge was run.</li>
+        <li>Shadow outcomes in the Monte Carlo replays are drawn from recorded runs, and regressions are injected by turning recorded successes into failures. The live run is the only one in which both versions were called on the stream as it was replayed.</li>
+        <li>Sonnet 5.5 ran once per task and with the full prompt only, for budget reasons; its interval reflects task sampling but not run-to-run variation.</li>
+        <li>Prices are AWS Price List API rates for us-west-2 read on 2026-12-13; billed amounts were not checked against the AWS bill.</li>
+      </ul>
+      <p class="foot">Every number on this page is read from <code>bench/results/*.json</code>, copied to <code>ui/data/</code> by <code>bench/build_ui_data.py</code>.</p>
+    </div>
+  </div>
+</div></main>
+<script src="app.js"></script>
+</body>
+</html>

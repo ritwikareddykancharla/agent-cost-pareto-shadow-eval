@@ -82,3 +82,35 @@ def test_no_regression_means_no_onset():
     arr = np.sort(np.random.default_rng(0).random(5000) * 7 * 86400)
     r = replay.one_replay(arr, _bank(), replay.Scenario(), replay.DetectorSettings(0.75, 3.0), np.random.default_rng(0))
     assert r["onset"] == math.inf
+
+
+def test_shadow_incumbent_skips_configurations_run_once() -> None:
+    nan = float("nan")
+    # three configurations, two tasks, three runs; "best" was run once and is the most accurate
+    grid = {
+        "configs": ["cheap", "mid", "best"],
+        "correct": [
+            [[1, 0, 1], [0, 0, 1]],
+            [[1, 1, 1], [1, 1, 0]],
+            [[1, nan, nan], [1, nan, nan]],
+        ],
+        "cost": [
+            [[1, 1, 1], [1, 1, 1]],
+            [[2, 2, 2], [2, 2, 2]],
+            [[9, nan, nan], [9, nan, nan]],
+        ],
+    }
+    assert replay.shadow_incumbent(grid) == "mid"
+
+
+def test_bank_drops_unrecorded_runs_and_rejects_single_run_aa() -> None:
+    import pytest
+
+    nan = float("nan")
+    y = np.array([[1, nan, nan], [0, nan, nan]])
+    b = replay.Bank(np.array([[1, 0, 1], [0, 1, 1]]), y, False, np.array(["a", "b"]))
+    assert b.cand.shape == (2, 1)
+    inc, cand = replay.draw_outcomes(b, np.array([0, 1, 0, 1]), np.random.default_rng(0))
+    assert set(cand.tolist()) <= {0, 1}
+    with pytest.raises(ValueError):
+        replay.Bank(y, y, True, np.array(["a", "b"]))

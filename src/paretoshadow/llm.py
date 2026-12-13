@@ -22,6 +22,9 @@ RETRYABLE = {
     "ModelNotReadyException",
     "InternalServerException",
     "ModelErrorException",
+    # Seen once in the pilot while the login session refreshed its credentials.
+    "InvalidSignatureException",
+    "ExpiredTokenException",
 }
 
 

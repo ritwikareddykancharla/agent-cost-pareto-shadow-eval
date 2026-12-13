@@ -58,3 +58,14 @@ def test_paired_diff_sign():
 def test_wilson():
     lo, hi = stats.wilson(5, 10)
     assert 0.2 < lo < 0.5 < hi < 0.8
+
+
+def test_take_runs_uses_the_only_run_of_a_configuration_run_once() -> None:
+    nan = np.nan
+    correct = np.array([[[1, 0, 1], [0, 1, 1]], [[1, nan, nan], [0, nan, nan]]])
+    g = stats.Grid(["a", "b"], ["t1", "t2"], np.array([0, 1]), correct, correct.copy(), correct.copy(), correct.copy())
+    for r in range(3):
+        one = stats.take_runs(g, np.full((2, 2), r))
+        assert not np.isnan(one.correct).any()
+        assert one.correct[1, :, 0].tolist() == [1, 0]
+        assert one.correct[0, :, 0].tolist() == correct[0, :, r].tolist()

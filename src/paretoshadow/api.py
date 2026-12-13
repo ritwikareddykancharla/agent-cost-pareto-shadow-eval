@@ -95,7 +95,10 @@ def shadow_replay(req: ReplayRequest) -> dict:
     cal = json.loads(shadow_file.read_text())["detector_settings"]
     i = d["configs"].index(req.incumbent)
     y = np.array(d["correct"][i], dtype=float)
-    bank = replay.Bank(y, y, True, np.array(d["domains"]))
+    try:
+        bank = replay.Bank(y, y, True, np.array(d["domains"]))
+    except ValueError as e:
+        raise HTTPException(422, f"{req.incumbent}: {e}") from e
     ds = replay.DetectorSettings(cal["p1"], cal["h"])
     sc = replay.Scenario(
         delta=req.delta,

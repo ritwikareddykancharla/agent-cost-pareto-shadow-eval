@@ -21,6 +21,7 @@ from paretoshadow.configs import Config, parse
 from paretoshadow.llm import BedrockClient
 from paretoshadow.runner import run_grid
 from paretoshadow.shadow.live import run_live
+from paretoshadow.shadow.replay import shadow_incumbent
 from paretoshadow.shadow.stream import load_arrivals, shadowed
 from paretoshadow.tasks import load_all, sample
 
@@ -41,7 +42,9 @@ def main() -> None:
     ap.add_argument("--incumbent", default="")
     args = ap.parse_args()
     pareto = json.loads(Path("bench/results/pareto.json").read_text())
-    inc = parse(args.incumbent or pareto["selected"])
+    grid = json.loads(Path("bench/results/outcome_grid.json").read_text())
+    inc = parse(args.incumbent or shadow_incumbent(grid))
+    inc_cost = next(c["cost_per_task"] for c in pareto["configs"] if c["config"] == inc.name)
     cand = candidate_of(inc)
     tasks = sample(load_all())
     client = BedrockClient()
@@ -63,7 +66,8 @@ def main() -> None:
         return run_episode(c, cfg, task, i, "domains")
 
     (RAW / "live").mkdir(parents=True, exist_ok=True)
-    budget_requests = int(args.cap / 0.02)  # coarse guard; the real cost is recorded below
+    # Two episodes per shadowed request; 1.5x margin over the incumbent's measured cost per task.
+    budget_requests = int(args.cap / (2 * 1.5 * inc_cost))
     res = run_live(
         client, inc, cand, runner, times, stream_tasks, s["p1"], s["h"], SPEEDUP, max_requests=budget_requests
     )

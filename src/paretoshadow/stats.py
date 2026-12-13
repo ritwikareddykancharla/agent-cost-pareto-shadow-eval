@@ -65,6 +65,17 @@ def _wmean(x: np.ndarray, w: np.ndarray) -> np.ndarray:
     return (per_task * w).sum(axis=1) / w.sum()
 
 
+def take_runs(g: Grid, k: np.ndarray) -> Grid:
+    """One run per (config, task): the k-th observed run, k taken modulo the number of runs that
+    exist for that cell, so a configuration run fewer times than the others still counts."""
+    observed = ~np.isnan(g.correct)
+    n_obs = np.maximum(observed.sum(axis=2), 1)
+    order = np.argsort(~observed, axis=2, kind="stable")  # observed run indices first
+    pick = np.take_along_axis(order, (k % n_obs)[:, :, None], axis=2)
+    keys = ("correct", "cost", "latency", "side_effect")
+    return Grid(g.configs, g.task_ids, g.clusters, **{x: np.take_along_axis(getattr(g, x), pick, axis=2) for x in keys})
+
+
 def point_metrics(g: Grid, w: np.ndarray | None = None) -> dict[str, np.ndarray]:
     w = np.ones(len(g.task_ids)) if w is None else w
     acc = _wmean(g.correct, w)
@@ -138,10 +149,7 @@ def bootstrap(g: Grid, rule: Rule, B: int = B_DEFAULT, seed: int = SEED, single_
         w = cluster_resample(g.clusters, rng)
         gg = g
         if single_run:
-            pick = rng.integers(0, g.n_runs, size=(C, len(g.task_ids)))[:, :, None]
-            keys = ("correct", "cost", "latency", "side_effect")
-            parts = {k: np.take_along_axis(getattr(g, k), pick, axis=2) for k in keys}
-            gg = Grid(g.configs, g.task_ids, g.clusters, **parts)
+            gg = take_runs(g, rng.integers(0, 1 << 30, size=(C, len(g.task_ids))))
         m = point_metrics(gg, w)
         accs[b], costs[b], cpcs[b] = m["accuracy"], m["cost_per_task"], m["cost_per_correct"]
         sel[b] = rule.select(m["accuracy"], m["cost_per_task"])
