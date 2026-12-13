@@ -1,0 +1,1 @@
+{"usd": 0.002, "note": "bench/check_bedrock.py: one short call per model, run three times while credentials were checked; estimated from ~350 input and ~10 output tokens per call at the list prices, rounded up"}

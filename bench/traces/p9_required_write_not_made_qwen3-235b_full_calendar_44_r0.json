@@ -1,0 +1,76 @@
+{
+ "category": "required write not made",
+ "config": "qwen3-235b/full",
+ "task_id": "calendar:44",
+ "run": 0,
+ "task": "Change the name of the next daily stand-up meeting to Data Security and Compliance Training",
+ "expected_writes": [
+  "calendar.update_event.func(event_id=\"00000086\", field=\"event_name\", new_value=\"Data Security and Compliance Training\")"
+ ],
+ "agent_calls": [
+  "calendar.search_events.func(query=\"daily stand-up\", time_min=\"2023-11-30 00:00:00\", time_max=\"2023-12-06 23:59:59\")",
+  "calendar.search_events.func(query=\"daily stand-up\", time_max=\"2023-12-07 23:59:59\", time_min=\"2023-11-30 00:00:00\")"
+ ],
+ "side_effect": false,
+ "error": "",
+ "conversation": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "text": "Change the name of the next daily stand-up meeting to Data Security and Compliance Training"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "calendar_search_events",
+     "input": {
+      "query": "daily stand-up",
+      "time_min": "2023-11-30 00:00:00",
+      "time_max": "2023-12-06 23:59:59"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "calendar_search_events",
+     "input": {
+      "query": "daily stand-up",
+      "time_max": "2023-12-07 23:59:59",
+      "time_min": "2023-11-30 00:00:00"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "No upcoming daily stand-up meetings were found to rename."
+    }
+   ]
+  }
+ ]
+}

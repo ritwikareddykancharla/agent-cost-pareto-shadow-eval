@@ -64,7 +64,10 @@ def load(name_: str) -> dict | None:
 
 
 def blocks() -> dict[str, str]:
-    P, S, L, SP, PE = (load(n) for n in ("pareto", "shadow", "live_shadow", "spend", "pilot_estimate"))
+    P, S, L, LA, SP, PE, AC = (
+        load(n)
+        for n in ("pareto", "shadow", "live_shadow", "live_shadow_aa", "spend", "pilot_estimate", "live_aa_check")
+    )
     b: dict[str, str] = {}
     if P:
         sel = next(c for c in P["configs"] if c["config"] == P["selected"])
@@ -110,7 +113,7 @@ def blocks() -> dict[str, str]:
         rows = []
         for r in P["rules"]:
             top = sorted(r["selection_share"].items(), key=lambda kv: -kv[1])
-            alt = [f"{name(k)} {pct(v, 0)}" for k, v in top[1:3] if v > 0]
+            alt = [f"{name(k)} {pct(v, 0)}" for k, v in top if v > 0 and k != r["selected"]][:2]
             rows.append(
                 [
                     r["rule"],
@@ -151,7 +154,9 @@ def blocks() -> dict[str, str]:
             [str(s["templates"]), str(s["tasks_approx"]), pct(s["selection_share"][P["selected"]], 0)]
             for s in P["subsample_selection"]
         ]
-        rows.append([str(P["templates"]), str(P["tasks"]), pct(r0["selection_share"][P["selected"]], 0)])
+        rows.append(
+            [f"{P['templates']}, drawn with replacement", str(P["tasks"]), pct(r0["selection_share"][P["selected"]], 0)]
+        )
         b["p9-subsample"] = table(
             ["Templates evaluated", "Tasks", f"Share of draws picking {name(P['selected'])}"], rows
         )
@@ -213,7 +218,10 @@ def blocks() -> dict[str, str]:
             sm_v = v["smallest_detectable_within_1d"]
             rows.append(
                 [f"{v['volume']}x", f"{v['shadowed_per_day']:.0f}"]
-                + [pct(by[d]["detect_within_1d"], 0) if d in by else "" for d in vds]
+                + [
+                    ("" if d not in by else pct(by[d]["false_alarm"]) if d == 0 else pct(by[d]["detect_within_1d"], 0))
+                    for d in vds
+                ]
                 + ["above the largest tested" if sm_v is None else f"{100 * sm_v:.1f}"]
             )
         b["p10-volume"] = table(
@@ -224,16 +232,24 @@ def blocks() -> dict[str, str]:
         )
         rows = []
         for gerr in S["grader_error"]:
-            by = {r["delta"]: r for r in gerr["by_delta"]}
-            rows.append(
-                [pct(gerr["grader_error"], 0)]
-                + [pct(by[d]["false_alarm"]) if d == 0 else pct(by[d]["detect_within_1d"], 0) for d in sorted(by)]
-            )
+            for key, label in (("by_delta", "clean-grader calibration"), ("by_delta_recalibrated", "recalibrated")):
+                if gerr["grader_error"] == 0 and key == "by_delta_recalibrated":
+                    continue
+                by = {r["delta"]: r for r in gerr[key]}
+                rows.append(
+                    [
+                        pct(gerr["grader_error"], 0),
+                        label if gerr["grader_error"] else "",
+                        pct(gerr["noisy_discordance"]),
+                    ]
+                    + [pct(by[d]["false_alarm"]) if d == 0 else pct(by[d]["detect_within_1d"], 0) for d in sorted(by)]
+                )
         gd = sorted({r["delta"] for g_ in S["grader_error"] for r in g_["by_delta"]})
         b["p10-grader"] = table(
-            ["Grade flipped at random"]
+            ["Grade flipped at random", "CUSUM settings", "A/A discordance"]
             + [("false alarm, no regression" if d == 0 else f"{100 * d:g}-pt regression, within 24 h") for d in gd],
             rows,
+            right={2, 3, 4, 5},
         )
         rows = [
             [
@@ -273,36 +289,66 @@ def blocks() -> dict[str, str]:
             ],
             rows,
         )
-    if L:
-        n = len(L["events"])
-        bb = sum(1 for e in L["events"] if e["inc_correct"] and not e["cand_correct"])
-        cc = sum(1 for e in L["events"] if e["cand_correct"] and not e["inc_correct"])
-        inc_acc = sum(e["inc_correct"] for e in L["events"]) / max(n, 1)
-        cand_acc = sum(e["cand_correct"] for e in L["events"]) / max(n, 1)
+    for key, doc in (("p10-live", L), ("p10-live-aa", LA)):
+        if not doc:
+            continue
+        n = len(doc["events"])
+        bb = sum(1 for e in doc["events"] if e["inc_correct"] and not e["cand_correct"])
+        cc = sum(1 for e in doc["events"] if e["cand_correct"] and not e["inc_correct"])
+        inc_acc = sum(e["inc_correct"] for e in doc["events"]) / max(n, 1)
+        cand_acc = sum(e["cand_correct"] for e in doc["events"]) / max(n, 1)
         rows = [
-            ["Incumbent", name(L["incumbent"])],
-            ["Candidate", name(L["candidate"])],
+            ["Incumbent", name(doc["incumbent"])],
+            ["Candidate", name(doc["candidate"]) + (" (called separately)" if key == "p10-live-aa" else "")],
+        ]
+        off = doc.get("candidate_offline")
+        if off:
+            rows.append(
+                [
+                    "Offline, 138 tasks",
+                    f"candidate {pct(off['candidate_accuracy'])}, incumbent {pct(off['incumbent_accuracy'])}; "
+                    f"difference {pts(off['delta'])} points ({pts(off['ci'][0])} to {pts(off['ci'][1])})",
+                ]
+            )
+        rows += [
             [
                 "Replayed window",
-                f"first {L['days']} days, {L['shadowed_in_window']} shadowed requests, {L['speedup']:g}x",
+                f"first {doc['days']} days of the log, {doc['shadowed_in_window']} shadowed requests, "
+                f"{doc['speedup']:g}x real time",
             ],
-            ["Pairs graded before stopping", str(n)],
+            ["Pairs graded", str(n)],
             ["Accuracy on those pairs", f"incumbent {pct(inc_acc)}, candidate {pct(cand_acc)}"],
             ["Only the candidate failed / only the incumbent failed", f"{bb} / {cc}"],
             [
                 "CUSUM alarm",
                 "none"
-                if L["alarm_replay_t_h"] is None
-                else f"pair {L['alarm_at_request']}, {L['alarm_replay_t_h']:.1f} h into the replayed log",
+                if doc["alarm_replay_t_h"] is None
+                else f"at shadowed request {doc['alarm_at_request'] + 1}, {doc['alarm_replay_t_h']:.1f} h into the log",
             ],
-            ["Bedrock spend", usd(L["spend_usd"], 2)],
+            ["Bedrock spend", usd(doc["spend_usd"], 3)],
         ]
-        b["p10-live"] = table(["", ""], rows, right=set())
+        b[key] = table(["", ""], rows, right=set())
+    if AC:
+        fa = AC["false_alarm_per_7d_calibrated_cusum"]
+        rc = AC["recalibrated_for_live"]
+        b["p10-live-aa-check"] = (
+            f"Discordance in the live A/A run: {AC['discordant']} of {AC['pairs']} pairs, "
+            f"{pct(AC['live_discordance'])} (95% interval {pct(AC['live_discordance_ci'][0])} to "
+            f"{pct(AC['live_discordance_ci'][1])}), against {AC['recorded_discordant']} of {AC['recorded_comparisons']} "
+            f"task comparisons between recorded runs, {pct(AC['recorded_discordance'])} "
+            f"({pct(AC['recorded_discordance_ci'][0])} to {pct(AC['recorded_discordance_ci'][1])}). "
+            f"Simulated false alarms per 7 days for the CUSUM as calibrated (p1 = {AC['calibrated_p1']:.2f}, "
+            f"h = {AC['calibrated_h']:.2f}): {pct(fa['recorded'])} at the recorded discordance, {pct(fa['live'])} at the "
+            f"live one ({pct(fa['live_ci_low'])} to {pct(fa['live_ci_high'])} across its interval). Recalibrated for the "
+            f"live discordance, the threshold would be h = {rc['h']:.2f} (p1 = {rc['p1']:.2f}). "
+            f"Source: `bench/results/live_aa_check.json`."
+        )
     if SP:
-        rows = [[k, str(v["episodes"]), usd(v["usd"], 2)] for k, v in SP["components"].items()]
+        rows = [[k, str(v["episodes"]) if v["episodes"] else "", usd(v["usd"], 3)] for k, v in SP["components"].items()]
         rows.append(["Total Bedrock", "", usd(SP["total_bedrock_usd"], 2)])
         rows.append(["Hugging Face Jobs", "", usd(SP["hf_jobs_usd"], 2)])
-        b["spend"] = table(["Component", "Episodes", "USD"], rows)
+        b["spend"] = table(["Component", "Episode records", "USD"], rows)
+        b["spend"] += "\n\n" + SP["note"]
         if PE:
             b["spend"] += (
                 f"\n\nPilot estimate written before the full run (`bench/results/pilot_estimate.json`): "

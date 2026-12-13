@@ -1,6 +1,6 @@
 # Bedrock targets need AWS credentials with Bedrock access in us-west-2, for example
 #   export AWS_PROFILE=<profile> AWS_REGION=us-west-2
-.PHONY: setup data test lint bench-pilot bench report serve diagram prices
+.PHONY: setup data test lint bench-pilot bench report pack serve diagram prices
 
 setup:            ## package and dev tools
 	uv sync --extra data
@@ -22,21 +22,26 @@ bench-pilot: data ## 5 tasks x 1 run x 10 configurations on Bedrock, for the cos
 	uv run python bench/run_configs.py --configs all --runs 1 --limit 5 --raw bench/raw/pilot --cap 1.0
 	uv run python bench/pilot_estimate.py
 
-bench: data       ## full run: 10 configurations x 138 tasks x 3 runs, then the live shadow run
+bench: data       ## full run (plan from the pilot: see bench/run_grid.sh), then the shadow study and its live run
 	bench/run_grid.sh
 	uv run python bench/analyze_pareto.py
-	uv run python bench/run_live_shadow.py offline --cap 9.6
+	uv run python bench/run_live_shadow.py offline --cap 0.5
 	uv run python bench/analyze_shadow.py
-	uv run python bench/run_live_shadow.py live --cap 2.0
+	uv run python bench/run_live_shadow.py live --cap 1.5
+	uv run python bench/run_live_shadow.py live --aa --cap 1.0
 	$(MAKE) report
 
-report:           ## recompute every results file, README table and viewer file from bench/raw/
+report:           ## recompute the analysis results, README tables and viewer data from bench/raw/
 	uv run python bench/unpack_raw.py
 	uv run python bench/analyze_pareto.py
 	uv run python bench/analyze_shadow.py
+	uv run python bench/live_aa_check.py
 	uv run python bench/spend.py
 	uv run python bench/render_readme.py
 	uv run python bench/build_ui_data.py
+
+pack:             ## compress bench/raw/ episodes for committing
+	uv run python bench/pack_raw.py
 
 serve:            ## results viewer and API on http://localhost:8000
 	uv run uvicorn paretoshadow.api:app --port 8000

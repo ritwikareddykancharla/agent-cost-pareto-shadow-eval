@@ -69,7 +69,8 @@ Throttling, service unavailability and transient signature errors are retried wi
 backoff and jitter. Latency is the sum of successful model-call durations, so retries and
 throttling waits do not count against a model. The live shadow run replays 3 days of arrivals at
 200 times real speed; both versions are called for each shadowed request, and the CUSUM is
-updated in the order the pairs complete.
+updated in the order the pairs complete. A second live run, the A/A control, calls the incumbent twice per shadowed
+request over the same 3 days without stopping (`run_live_shadow.py live --aa`).
 
 ## Failure handling
 

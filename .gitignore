@@ -2,9 +2,11 @@
 __pycache__/
 .pytest_cache/
 .ruff_cache/
-data/
+# WorkBench at the pinned commit, fetched and checksum-verified by bench/fetch_data.py
+/data/
 bench/raw/**/*.jsonl
 !bench/raw/**/*.jsonl.gz
+bench/raw/*_log.txt
 bench/raw/run_log.txt
 *.pyc
 .DS_Store

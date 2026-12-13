@@ -139,8 +139,8 @@ def run_episode(client: LLMClient, cfg: Config, task: Task, run: int, selection:
                     str_args = {k: str(v) for k, v in args.items()}
                     try:
                         observation = str(tool(**str_args))
-                    except TypeError as e:  # unexpected argument names
-                        observation = f"Error: {e}"
+                    except Exception as e:  # bad argument names or values: the model sees the error
+                        observation = f"Error: {type(e).__name__}: {e}"
                     ep.function_calls.append(convert_intermediate_step_to_function_call(tool.name, args))
                 results.append({"toolResult": {"toolUseId": use["toolUseId"], "content": [{"text": observation}]}})
             messages.append({"role": "user", "content": results})

@@ -35,17 +35,50 @@ def candidate_of(inc: Config) -> Config:
     return Config(inc.model_key, inc.prompt + "-nodate")
 
 
+def offline_delta(grid: dict, cand: Config) -> dict:
+    """Candidate (one run on the 138 tasks) minus the incumbent's per-task mean over its runs,
+    with a template-bootstrap 95% interval."""
+    from paretoshadow.runner import load_episodes
+    from paretoshadow.shadow.replay import shadow_incumbent
+
+    inc = shadow_incumbent(grid)
+    i = grid["configs"].index(inc)
+    y_inc = np.nanmean(np.array(grid["correct"][i], dtype=float), axis=1)
+    got = {e["task_id"]: float(e["correct"]) for e in load_episodes(RAW / "candidate") if e["config"] == cand.name}
+    keep = np.array([t in got for t in grid["task_ids"]])
+    y_c = np.array([got.get(t, np.nan) for t in grid["task_ids"]])
+    d = (y_c - y_inc)[keep]
+    cl = np.array(grid["clusters"])[keep]
+    rng = np.random.default_rng(20261213)
+    ids = np.unique(cl)
+    bs = []
+    for _ in range(2000):
+        pick = rng.choice(ids, size=len(ids))
+        w = np.array([np.sum(pick == c) for c in cl], dtype=float)
+        bs.append((d * w).sum() / w.sum())
+    lo, hi = np.percentile(bs, [2.5, 97.5])
+    return {
+        "tasks": int(keep.sum()),
+        "candidate_accuracy": round(float(y_c[keep].mean()), 4),
+        "incumbent_accuracy": round(float(y_inc[keep].mean()), 4),
+        "delta": round(float(d.mean()), 4),
+        "ci": [round(float(lo), 4), round(float(hi), 4)],
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["offline", "live"])
     ap.add_argument("--cap", type=float, required=True, help="spend cap for this step (USD)")
     ap.add_argument("--incumbent", default="")
+    ap.add_argument("--aa", action="store_true", help="live A/A control: the candidate is the incumbent itself")
     args = ap.parse_args()
     pareto = json.loads(Path("bench/results/pareto.json").read_text())
     grid = json.loads(Path("bench/results/outcome_grid.json").read_text())
     inc = parse(args.incumbent or shadow_incumbent(grid))
     inc_cost = next(c["cost_per_task"] for c in pareto["configs"] if c["config"] == inc.name)
-    cand = candidate_of(inc)
+    cand = inc if args.aa else candidate_of(inc)
+    tag = "_aa" if args.aa else ""
     tasks = sample(load_all())
     client = BedrockClient()
 
@@ -65,17 +98,19 @@ def main() -> None:
     def runner(c, cfg, task, i):
         return run_episode(c, cfg, task, i, "domains")
 
-    (RAW / "live").mkdir(parents=True, exist_ok=True)
+    live_dir = RAW / f"live{tag}"
+    live_dir.mkdir(parents=True, exist_ok=True)
     # Two episodes per shadowed request; 1.5x margin over the incumbent's measured cost per task.
     budget_requests = int(args.cap / (2 * 1.5 * inc_cost))
     res = run_live(
         client, inc, cand, runner, times, stream_tasks, s["p1"], s["h"], SPEEDUP, max_requests=budget_requests
     )
-    with open(RAW / "live" / "live_episodes.jsonl", "w") as f:
+    with open(live_dir / "live_episodes.jsonl", "w") as f:
         for e in res.episodes:
             f.write(json.dumps(e) + "\n")
     doc = {
         "incumbent": inc.name,
+        "candidate_offline": None if args.aa else offline_delta(grid, cand),
         "candidate": cand.name,
         "salt": SALT,
         "speedup": SPEEDUP,
@@ -88,7 +123,7 @@ def main() -> None:
         "events": [asdict(e) for e in res.events],
         "spend_usd": sum(e["cost_usd"] for e in res.episodes),
     }
-    Path("bench/results/live_shadow.json").write_text(json.dumps(doc, indent=1))
+    Path(f"bench/results/live_shadow{tag}.json").write_text(json.dumps(doc, indent=1))
     print({k: v for k, v in doc.items() if k != "events"})
 
 

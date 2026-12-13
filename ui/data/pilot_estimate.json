@@ -1,0 +1,83 @@
+{
+ "pilot_tasks": 5,
+ "pilot_spend": 0.4522,
+ "per_config": {
+  "haiku-5.5/full": {
+   "episodes": 5,
+   "correct": 4,
+   "mean_cost": 0.0017223888000000003,
+   "mean_model_time_s": 5.5390718332491815,
+   "mean_model_calls": 2.8
+  },
+  "haiku-5.5/short": {
+   "episodes": 5,
+   "correct": 4,
+   "mean_cost": 0.0022537471000000004,
+   "mean_model_time_s": 7.840666766557843,
+   "mean_model_calls": 3.2
+  },
+  "nova-lite/full": {
+   "episodes": 4,
+   "correct": 0,
+   "mean_cost": 0.000996,
+   "mean_model_time_s": 3.876853520865552,
+   "mean_model_calls": 3.25
+  },
+  "nova-lite/short": {
+   "episodes": 5,
+   "correct": 1,
+   "mean_cost": 0.000805164,
+   "mean_model_time_s": 4.072705133631826,
+   "mean_model_calls": 3.4
+  },
+  "qwen3-235b/full": {
+   "episodes": 5,
+   "correct": 3,
+   "mean_cost": 0.0024220680000000003,
+   "mean_model_time_s": 3.4406353080645204,
+   "mean_model_calls": 3.0
+  },
+  "qwen3-235b/short": {
+   "episodes": 5,
+   "correct": 3,
+   "mean_cost": 0.002584428,
+   "mean_model_time_s": 4.005188874900341,
+   "mean_model_calls": 3.6
+  },
+  "qwen3-32b/full": {
+   "episodes": 5,
+   "correct": 3,
+   "mean_cost": 0.00273723,
+   "mean_model_time_s": 2.2491548996418715,
+   "mean_model_calls": 3.2
+  },
+  "qwen3-32b/short": {
+   "episodes": 5,
+   "correct": 2,
+   "mean_cost": 0.0019451399999999997,
+   "mean_model_time_s": 2.5268753496930003,
+   "mean_model_calls": 3.8
+  },
+  "sonnet-5.5/full": {
+   "episodes": 5,
+   "correct": 5,
+   "mean_cost": 0.034161951999999995,
+   "mean_model_time_s": 10.327775591611863,
+   "mean_model_calls": 3.2
+  },
+  "sonnet-5.5/short": {
+   "episodes": 5,
+   "correct": 5,
+   "mean_cost": 0.041014952,
+   "mean_model_time_s": 9.521242983359844,
+   "mean_model_calls": 3.2
+  }
+ },
+ "full_grid_tasks": 138,
+ "full_grid_runs": 3,
+ "estimate_all_ten_configs_three_runs": 37.53,
+ "plan": "8 configurations x 3 runs + sonnet-5.5/full x 1 run, 138 tasks",
+ "estimate_plan": 11.12,
+ "grid_cap": 9.3,
+ "cap_bedrock": 12.0
+}

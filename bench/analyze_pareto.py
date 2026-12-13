@@ -27,6 +27,11 @@ def r4(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 6)
 
 
+def nulls(a: np.ndarray) -> list:
+    """Array as nested lists with null where a run was not recorded (NaN is not valid JSON)."""
+    return np.where(np.isnan(a), None, a).tolist()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="bench/raw")
@@ -227,10 +232,10 @@ def main() -> None:
         "task_ids": g.task_ids,
         "clusters": g.clusters.tolist(),
         "domains": [tmap[t].domain for t in g.task_ids],
-        "correct": np.nan_to_num(g.correct, nan=0).tolist(),
-        "cost": np.nan_to_num(g.cost, nan=0).tolist(),
-        "latency": np.nan_to_num(g.latency, nan=0).tolist(),
-        "side_effect": np.nan_to_num(g.side_effect, nan=0).tolist(),
+        "correct": nulls(g.correct),
+        "cost": nulls(g.cost),
+        "latency": nulls(g.latency),
+        "side_effect": nulls(g.side_effect),
     }
     (out / "outcome_grid.json").write_text(json.dumps(grid))
     print(f"selected {configs[chosen]}; best {configs[best]}; frontier {result['frontier']}")

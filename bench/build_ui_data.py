@@ -9,7 +9,15 @@ from pathlib import Path
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("bench/results")
 DST = Path("ui/data")
-FILES = ["pareto.json", "shadow.json", "live_shadow.json", "spend.json", "pilot_estimate.json"]
+FILES = [
+    "pareto.json",
+    "shadow.json",
+    "live_shadow.json",
+    "live_shadow_aa.json",
+    "spend.json",
+    "pilot_estimate.json",
+    "live_aa_check.json",
+]
 
 if __name__ == "__main__":
     DST.mkdir(parents=True, exist_ok=True)

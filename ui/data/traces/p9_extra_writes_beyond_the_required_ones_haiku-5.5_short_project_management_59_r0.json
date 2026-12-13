@@ -1,0 +1,121 @@
+{
+ "category": "extra writes beyond the required ones",
+ "config": "haiku-5.5/short",
+ "task_id": "project_management:59",
+ "run": 0,
+ "task": "yuki needs a break - move everything they are actively working on to the backlog",
+ "expected_writes": [
+  "project_management.update_task.func(task_id=\"00000091\", field=\"list_name\", new_value=\"Backlog\")"
+ ],
+ "agent_calls": [
+  "company_directory.find_email_address.func(name=\"Yuki\")",
+  "project_management.search_tasks.func(assigned_to_email=\"yuki.tanaka@atlas.com\")",
+  "project_management.update_task.func(task_id=\"00000091\", field=\"list_name\", new_value=\"Backlog\")",
+  "project_management.update_task.func(task_id=\"00000007\", field=\"list_name\", new_value=\"Backlog\")",
+  "project_management.update_task.func(task_id=\"00000012\", field=\"list_name\", new_value=\"Backlog\")"
+ ],
+ "side_effect": true,
+ "error": "",
+ "conversation": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "text": "yuki needs a break - move everything they are actively working on to the backlog"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "company_directory_find_email_address",
+     "input": {
+      "name": "Yuki"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[\"yuki.tanaka@atlas.com\"]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "assigned_to_email": "yuki.tanaka@atlas.com"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[{\"task_id\": \"00000029\", \"task_name\": \"Optimize database query for user management\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000062\", \"task_name\": \"Implement user profile management API\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-29\", \"board\": \"Back end\"}, {\"task_id\": \"00000027\", \"task_name\": \"Update Node.js to latest version\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-12-03\", \"board\": \"Back end\"}, {\"task_id\": \"00000036\", \"task_name\": \"Fix bug in user authentication module\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-12-04\", \"board\": \"Back end\"}, {\"task_id\": \"00000065\", \"task_name\": \"Fix bug in payment processing module\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-12-05\", \"board\": \"Back end\"}, {\"task_id\": \"00000007\", \"task_name\": \"Fix bug in content delivery module\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-12-05\", \"board\": \"Back end\"}, {\"task_id\": \"00000091\", \"task_name\": \"Add authentication for third-party login\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-06\", \"board\": \"Back end\"}, {\"task_id\": \"00000050\", \"task_name\": \"Implement payment gateway API\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \" ...[truncated]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Yuki's active work is in \"In Progress\" and \"In Review\". I found three tasks there, so I'll move them to the Backlog."
+    },
+    {
+     "tool_call": "project_management_update_task",
+     "input": {
+      "task_id": "00000091",
+      "field": "list_name",
+      "new_value": "Backlog"
+     }
+    },
+    {
+     "tool_call": "project_management_update_task",
+     "input": {
+      "task_id": "00000007",
+      "field": "list_name",
+      "new_value": "Backlog"
+     }
+    },
+    {
+     "tool_call": "project_management_update_task",
+     "input": {
+      "task_id": "00000012",
+      "field": "list_name",
+      "new_value": "Backlog"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "Task updated successfully."
+    },
+    {
+     "tool_result": "Task updated successfully."
+    },
+    {
+     "tool_result": "Task updated successfully."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "I moved Yuki's three active tasks to the Backlog:\n\n- **Add authentication for third-party login** (was In Progress, due 2023-12-06)\n- **Fix bug in content delivery module** (was In Review, due 2023-12-05)\n- **Update Django to latest version** (was In Review, due 2023-12-11)\n\nYuki's other tasks were already in the Backlog or Completed, so I left them as they were."
+    }
+   ]
+  }
+ ]
+}

@@ -7,7 +7,7 @@ that `make report` writes to `bench/results/`; it never calls a model, so it run
 | --- | --- | --- |
 | GET | `/` | Static results viewer (`ui/`) |
 | GET | `/health` | `{"ok": true}` |
-| GET | `/results/{name}` | One results file: `pareto`, `shadow`, `live_shadow`, `spend`, `pilot_estimate`, `outcome_grid` |
+| GET | `/results/{name}` | One results file: `pareto`, `shadow`, `live_shadow`, `live_shadow_aa`, `spend`, `pilot_estimate`, `outcome_grid` |
 | POST | `/select` | Apply a selection rule to the recorded runs and bootstrap the selection |
 | POST | `/shadow/replay` | Replay the arrival stream with an injected regression and report detection |
 

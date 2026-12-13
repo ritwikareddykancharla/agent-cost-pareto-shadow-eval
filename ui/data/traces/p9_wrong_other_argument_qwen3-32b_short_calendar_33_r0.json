@@ -1,0 +1,72 @@
+{
+ "category": "wrong other argument",
+ "config": "qwen3-32b/short",
+ "task_id": "calendar:33",
+ "run": 0,
+ "task": "Can you cancel the next project checkpoint meeting",
+ "expected_writes": [
+  "calendar.delete_event.func(event_id=\"00000237\")"
+ ],
+ "agent_calls": [
+  "calendar.search_events.func(query=\"project checkpoint\")",
+  "calendar.delete_event.func(event_id=\"00000099\")"
+ ],
+ "side_effect": true,
+ "error": "",
+ "conversation": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "text": "Can you cancel the next project checkpoint meeting"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "calendar_search_events",
+     "input": {
+      "query": "project checkpoint"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[{\"event_id\": \"00000099\", \"event_name\": \"project checkpoint\", \"participant_email\": \"amir.ali@atlas.com\", \"event_start\": \"2023-10-20 11:30:00\", \"duration\": \"60\"}, {\"event_id\": \"00000234\", \"event_name\": \"project checkpoint\", \"participant_email\": \"leila.azizi@atlas.com\", \"event_start\": \"2023-11-20 13:00:00\", \"duration\": \"120\"}, {\"event_id\": \"00000237\", \"event_name\": \"project checkpoint\", \"participant_email\": \"nia.johnson@atlas.com\", \"event_start\": \"2023-12-01 12:00:00\", \"duration\": \"60\"}]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "calendar_delete_event",
+     "input": {
+      "event_id": "00000099"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "Event deleted successfully."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "The next project checkpoint meeting has been successfully canceled."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "category": "required write not made",
+ "config": "haiku-5.5/full",
+ "task_id": "multi_domain:11",
+ "run": 0,
+ "task": " Add Alex Davis as a new lead in the crm and assign them to the person with the fewest tasks assigned to them",
+ "expected_writes": [
+  "customer_relationship_manager.add_customer.func(customer_name=\"Alex Davis\", assigned_to_email=\"yuki.tanaka@atlas.com\", status=\"Lead\")"
+ ],
+ "agent_calls": [
+  "project_management.search_tasks.func()",
+  "company_directory.find_email_address.func(name=\"Alex Davis\")",
+  "project_management.search_tasks.func(list_name=\"Backlog\")",
+  "project_management.search_tasks.func(list_name=\"In Progress\")",
+  "project_management.search_tasks.func(list_name=\"In Review\")",
+  "project_management.search_tasks.func(list_name=\"Completed\")",
+  "company_directory.find_email_address.func(name=\"Alex\")"
+ ],
+ "side_effect": false,
+ "error": "",
+ "conversation": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "text": " Add Alex Davis as a new lead in the crm and assign them to the person with the fewest tasks assigned to them"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {}
+    },
+    {
+     "tool_call": "company_directory_find_email_address",
+     "input": {
+      "name": "Alex Davis"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "No search parameters provided."
+    },
+    {
+     "tool_result": "No employee found with that name."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "list_name": "Backlog"
+     }
+    },
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "list_name": "In Progress"
+     }
+    },
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "list_name": "In Review"
+     }
+    },
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "list_name": "Completed"
+     }
+    },
+    {
+     "tool_call": "company_directory_find_email_address",
+     "input": {
+      "name": "Alex"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[{\"task_id\": \"00000149\", \"task_name\": \"Add animation to carousel\", \"assigned_to_email\": \"leila.azizi@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000125\", \"task_name\": \"Add animation to form submission button\", \"assigned_to_email\": \"chenwei.zhang@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000145\", \"task_name\": \"Implement responsive layout for profile page\", \"assigned_to_email\": \"chenwei.zhang@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000151\", \"task_name\": \"Fix alignment issue in profile page\", \"assigned_to_email\": \"leila.azizi@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000250\", \"task_name\": \"Develop prototype for payment gateway\", \"assigned_to_email\": \"jinsoo.kim@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000258\", \"task_name\": \"Design logo for blog\", \"assigned_to_email\": \"olga.petrova@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000293\", \"task_name\": \"Create wireframe for homepage\", \"assigned_to_email\": \"luis.ortiz@atlas.com\", \"list_name\": \"Backlog\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000294\", \"task_name\": \"Develop prototype for login system\", \"assigned_to_email\": \"olga.petrova@atlas.com\", \"list_name\": \"Backlog\", \"due_date\" ...[truncated]"
+    },
+    {
+     "tool_result": "[{\"task_id\": \"00000137\", \"task_name\": \"Fix alignment issue in settings page\", \"assigned_to_email\": \"chenwei.zhang@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000009\", \"task_name\": \"Fix bug in user authentication module\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-11-30\", \"board\": \"Back end\"}, {\"task_id\": \"00000278\", \"task_name\": \"Develop prototype for report generation\", \"assigned_to_email\": \"olga.petrova@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-02\", \"board\": \"Design\"}, {\"task_id\": \"00000074\", \"task_name\": \"Update react to latest version\", \"assigned_to_email\": \"fatima.khan@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-05\", \"board\": \"Back end\"}, {\"task_id\": \"00000091\", \"task_name\": \"Add authentication for third-party login\", \"assigned_to_email\": \"yuki.tanaka@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-06\", \"board\": \"Back end\"}, {\"task_id\": \"00000196\", \"task_name\": \"Add animation to form submission button\", \"assigned_to_email\": \"anaya.patel@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-08\", \"board\": \"Front end\"}, {\"task_id\": \"00000075\", \"task_name\": \"Optimize database query for user management\", \"assigned_to_email\": \"fatima.khan@atlas.com\", \"list_name\": \"In Progress\", \"due_date\": \"2023-12-08\", \"board\": \"Back end\"}, {\"task_id\": \"00000086\", \"task_name\": \"Optimize database query for content delivery\", \"ass ...[truncated]"
+    },
+    {
+     "tool_result": "[{\"task_id\": \"00000203\", \"task_name\": \"Update brand colors in website\", \"assigned_to_email\": \"jinsoo.kim@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000249\", \"task_name\": \"Design logo for e-commerce platform\", \"assigned_to_email\": \"luis.ortiz@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000279\", \"task_name\": \"Design logo for website\", \"assigned_to_email\": \"jinsoo.kim@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-27\", \"board\": \"Design\"}, {\"task_id\": \"00000165\", \"task_name\": \"Design UI for landing page\", \"assigned_to_email\": \"chenwei.zhang@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-28\", \"board\": \"Front end\"}, {\"task_id\": \"00000113\", \"task_name\": \"Design UI for landing page\", \"assigned_to_email\": \"leila.azizi@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-29\", \"board\": \"Front end\"}, {\"task_id\": \"00000265\", \"task_name\": \"Update brand colors in e-commerce platform\", \"assigned_to_email\": \"jinsoo.kim@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-29\", \"board\": \"Design\"}, {\"task_id\": \"00000183\", \"task_name\": \"Add animation to dropdown menu\", \"assigned_to_email\": \"chenwei.zhang@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-11-29\", \"board\": \"Front end\"}, {\"task_id\": \"00000276\", \"task_name\": \"Improve UX of onboarding process\", \"assigned_to_email\": \"olga.petrova@atlas.com\", \"list_name\": \"In Review\", \"due_date\": \"2023-1 ...[truncated]"
+    },
+    {
+     "tool_result": "[{\"task_id\": \"00000037\", \"task_name\": \"Add authentication for email notification\", \"assigned_to_email\": \"carlos.rodriguez@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000061\", \"task_name\": \"Update Flask to latest version\", \"assigned_to_email\": \"aisha.chen@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000093\", \"task_name\": \"Optimize database query for search functionality\", \"assigned_to_email\": \"fatima.khan@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000096\", \"task_name\": \"Add authentication for third-party login\", \"assigned_to_email\": \"carlos.rodriguez@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000103\", \"task_name\": \"Fix alignment issue in homepage\", \"assigned_to_email\": \"nia.johnson@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000192\", \"task_name\": \"Add animation to form submission button\", \"assigned_to_email\": \"leila.azizi@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Front end\"}, {\"task_id\": \"00000031\", \"task_name\": \"Fix bug in user management module\", \"assigned_to_email\": \"aisha.chen@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000029\", \"task_name\": \"Optimize database query for user management\", \"assigned_to_ema ...[truncated]"
+    },
+    {
+     "tool_result": "No employee found with that name."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "(empty reply)"
+    }
+   ]
+  }
+ ]
+}

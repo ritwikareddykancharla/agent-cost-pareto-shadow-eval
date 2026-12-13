@@ -1,0 +1,32 @@
+{
+ "pairs": 217,
+ "discordant": 5,
+ "live_discordance": 0.023,
+ "live_discordance_ci": [
+  0.0099,
+  0.0528
+ ],
+ "recorded_discordance": 0.0048,
+ "recorded_comparisons": 414,
+ "recorded_discordant": 2,
+ "recorded_discordance_ci": [
+  0.0013,
+  0.0174
+ ],
+ "shadowed_per_day": 87.9,
+ "calibrated_p1": 0.95,
+ "calibrated_h": 3.8511,
+ "false_alarm_per_7d_calibrated_cusum": {
+  "recorded": 0.0014,
+  "live": 0.0786,
+  "live_ci_low": 0.0169,
+  "live_ci_high": 0.2098
+ },
+ "recalibrated_for_live": {
+  "p1": 0.95,
+  "horizon_discordant_pairs": 23,
+  "h": 4.7578
+ },
+ "sims": 50000,
+ "seed": 20261213
+}

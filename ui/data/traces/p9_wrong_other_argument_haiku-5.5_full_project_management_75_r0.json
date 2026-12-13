@@ -1,0 +1,104 @@
+{
+ "category": "wrong other argument",
+ "config": "haiku-5.5/full",
+ "task_id": "project_management:75",
+ "run": 0,
+ "task": "Take dmitri's most urgent task and reassign it to aisha.",
+ "expected_writes": [
+  "project_management.update_task.func(task_id=\"00000064\", field=\"assigned_to_email\", new_value=\"aisha.chen@atlas.com\")"
+ ],
+ "agent_calls": [
+  "company_directory.find_email_address.func(name=\"Dmitri\")",
+  "company_directory.find_email_address.func(name=\"Aisha\")",
+  "project_management.search_tasks.func(assigned_to_email=\"dmitri.ivanov@atlas.com\")",
+  "project_management.update_task.func(task_id=\"00000009\", field=\"assigned_to_email\", new_value=\"aisha.chen@atlas.com\")"
+ ],
+ "side_effect": true,
+ "error": "",
+ "conversation": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "text": "Take dmitri's most urgent task and reassign it to aisha."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "company_directory_find_email_address",
+     "input": {
+      "name": "Dmitri"
+     }
+    },
+    {
+     "tool_call": "company_directory_find_email_address",
+     "input": {
+      "name": "Aisha"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[\"dmitri.ivanov@atlas.com\"]"
+    },
+    {
+     "tool_result": "[\"aisha.chen@atlas.com\"]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "project_management_search_tasks",
+     "input": {
+      "assigned_to_email": "dmitri.ivanov@atlas.com"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "[{\"task_id\": \"00000016\", \"task_name\": \"Fix bug in content delivery module\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-27\", \"board\": \"Back end\"}, {\"task_id\": \"00000060\", \"task_name\": \"Update react to latest version\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-28\", \"board\": \"Back end\"}, {\"task_id\": \"00000017\", \"task_name\": \"Implement user profile management API\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-28\", \"board\": \"Back end\"}, {\"task_id\": \"00000069\", \"task_name\": \"Implement report generation API\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-29\", \"board\": \"Back end\"}, {\"task_id\": \"00000020\", \"task_name\": \"Optimize database query for user management\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-29\", \"board\": \"Back end\"}, {\"task_id\": \"00000056\", \"task_name\": \"Add authentication for third-party login\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-29\", \"board\": \"Back end\"}, {\"task_id\": \"00000006\", \"task_name\": \"Add authentication for cloud storage\", \"assigned_to_email\": \"dmitri.ivanov@atlas.com\", \"list_name\": \"Completed\", \"due_date\": \"2023-11-29\", \"board\": \"Back end\"}, {\"task_id\": \"00000064\", \"task_name\": \"Implement login system API\", \"assigned_to_email\": \"dmitri.ivanov@atla ...[truncated]"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "tool_call": "project_management_update_task",
+     "input": {
+      "task_id": "00000009",
+      "field": "assigned_to_email",
+      "new_value": "aisha.chen@atlas.com"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "tool_result": "Task updated successfully."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "I reassigned Dmitri's most urgent open task, \"Fix bug in user authentication module\" (ID 00000009), to Aisha Chen. I treated it as most urgent because it is due today (2023-11-30) and already in progress. \"Implement login system API\" (00000064) is also due today but is still in the Backlog, so I left it with Dmitri."
+    }
+   ]
+  }
+ ]
+}

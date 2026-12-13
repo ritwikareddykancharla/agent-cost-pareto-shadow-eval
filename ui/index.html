@@ -62,6 +62,9 @@
               <button type="button" data-x="cost_per_task" aria-pressed="true">Cost per task</button><button type="button" data-x="cost_per_correct" aria-pressed="false">Cost per correct task</button>
             </div></fieldset>
             <fieldset><legend class="ctl-k">Selection rule</legend><div class="seg" id="rule-seg" role="group" aria-label="Selection rule"></div></fieldset>
+            <fieldset><legend class="ctl-k">Vertical axis</legend><div class="seg" id="zoom-seg" role="group" aria-label="Vertical axis">
+              <button type="button" data-zoom="all" aria-pressed="true">All</button><button type="button" data-zoom="top" aria-pressed="false">Frontier region</button>
+            </div></fieldset>
             <fieldset><legend class="ctl-k">Bootstrap cloud</legend><div class="seg" id="cloud-seg" role="group" aria-label="Bootstrap cloud">
               <button type="button" data-cloud="on" aria-pressed="true">Show</button><button type="button" data-cloud="off" aria-pressed="false">Hide</button>
             </div></fieldset>
@@ -95,7 +98,7 @@
         <div class="plate">
           <div class="controls">
             <fieldset><legend class="ctl-k">Run</legend><div class="seg" id="run-seg" role="group" aria-label="Run"></div></fieldset>
-            <div class="legend" aria-hidden="true"><span><i class="sw red"></i>only the candidate failed</span><span><i class="sw" style="border-color:var(--cobalt)"></i>only the incumbent failed</span><span><i class="sw"></i>CUSUM</span><span><i class="sw dash red"></i>threshold</span></div>
+            <div class="legend" aria-hidden="true"><span><i class="sw red"></i>only the candidate failed</span><span><i class="sw" style="border-color:var(--cobalt)"></i>only the incumbent failed</span><span><i class="sw"></i>CUSUM</span><span><i class="sw dash red"></i>threshold</span><span><i class="sw night"></i>00:00 to 08:00 UTC</span></div>
           </div>
           <p class="tl-head" id="tl-head"></p>
           <div id="timeline-chart"><p class="notice">Loading.</p></div>
@@ -119,7 +122,8 @@
       <ul>
         <li>The stream's arrival times are real but its contents are benchmark tasks drawn with replacement. Real traffic has a different task mix, repeats and drifts over time.</li>
         <li>Grading uses WorkBench ground truth, which production traffic does not have. The grader-noise table shows how detection degrades with a noisier grader such as an LLM judge; no judge was run.</li>
-        <li>Shadow outcomes in the Monte Carlo replays are drawn from recorded runs, and regressions are injected by turning recorded successes into failures. The live run is the only one in which both versions were called on the stream as it was replayed.</li>
+        <li>Shadow outcomes in the Monte Carlo replays are drawn from recorded runs, and regressions are injected by turning recorded successes into failures. The two live runs (a regressed candidate and an A/A control) are the only ones in which both versions were called on the stream as it was replayed, and neither was repeated.</li>
+        <li>The detector threshold was calibrated on the disagreement between recorded runs; the live A/A control disagreed more often, so the replayed false-alarm rates are likely optimistic for live traffic.</li>
         <li>Sonnet 5.5 ran once per task and with the full prompt only, for budget reasons; its interval reflects task sampling but not run-to-run variation.</li>
         <li>Prices are AWS Price List API rates for us-west-2 read on 2026-12-13; billed amounts were not checked against the AWS bill.</li>
       </ul>

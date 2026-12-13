@@ -246,3 +246,11 @@ table td.cat { min-width: 190px; }
   th, td { padding: 9px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+.chart .leader { stroke: var(--soft); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.dense th, .dense td { padding: 10px 8px; }
+.dense th { letter-spacing: .04em; }
+.dense th:first-child, .dense td:first-child { padding-left: 14px; }
+.dense td.cat { min-width: 150px; }
+.sw.night { height: 10px; border: 0; background: var(--cobalt); opacity: .18; vertical-align: -1px; }
+.dense th { white-space: normal; vertical-align: bottom; }

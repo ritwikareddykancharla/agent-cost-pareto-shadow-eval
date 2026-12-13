@@ -170,12 +170,25 @@ def main() -> None:
     # 4. A noisy grader, as a deployment without ground truth would have.
     ge = []
     for k, e in enumerate(GRADER_ERRORS):
-        row = {"grader_error": e, "by_delta": []}
+        # Discordance the noisy grader would show in an A/A comparison: each grade flips
+        # independently with probability e. The detectors are then either left as calibrated on
+        # the clean grader, or recalibrated (p1 and h) for the noisy discordance.
+        d_e = D * ((1 - e) ** 2 + e**2) + (1 - D) * 2 * e * (1 - e)
+        ds_e, _ = settings_for(1, per_day, d_e, sims) if e > 0 else (ds1, None)
+        row = {
+            "grader_error": e,
+            "noisy_discordance": pct(d_e),
+            "recalibrated_p1": pct(ds_e.p1),
+            "recalibrated_h": pct(ds_e.h),
+            "by_delta": [],
+            "by_delta_recalibrated": [],
+        }
         for j, d in enumerate([0.0, 0.10, 0.20]):
-            summ, _ = replay.simulate(
-                arrivals, bank_aa, replay.Scenario(delta=d, grader_error=e), ds1, R, seed=700 + 10 * k + j
-            )
-            row["by_delta"].append({"delta": d, **{kk: pct(vv) for kk, vv in summ["cusum"].items()}})
+            for key, ds in (("by_delta", ds1), ("by_delta_recalibrated", ds_e)):
+                summ, _ = replay.simulate(
+                    arrivals, bank_aa, replay.Scenario(delta=d, grader_error=e), ds, R, seed=700 + 10 * k + j
+                )
+                row[key].append({"delta": d, **{kk: pct(vv) for kk, vv in summ["cusum"].items()}})
         ge.append(row)
     out["grader_error"] = ge
 

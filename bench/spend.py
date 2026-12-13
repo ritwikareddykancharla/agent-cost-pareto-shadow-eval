@@ -9,9 +9,10 @@ from paretoshadow.runner import read_jsonl
 
 COMPONENTS = {
     "pilot": "bench/raw/pilot",
-    "pareto grid (10 configurations)": "bench/raw",
+    "pareto grid (9 configurations)": "bench/raw",
     "candidate offline run": "bench/raw/candidate",
-    "live shadow run": "bench/raw/live",
+    "live shadow run, candidate without the date": "bench/raw/live",
+    "live shadow run, A/A control": "bench/raw/live_aa",
 }
 
 
@@ -24,7 +25,7 @@ def total(d: Path, recursive: bool = False) -> tuple[float, int]:
 if __name__ == "__main__":
     out = {}
     for name, d in COMPONENTS.items():
-        cost, n = total(Path(d))
+        cost, n = total(Path(d)) if Path(d).exists() else (0.0, 0)
         out[name] = {"usd": round(cost, 4), "episodes": n}
     smoke = (
         json.loads(Path("bench/results/smoke.json").read_text()) if Path("bench/results/smoke.json").exists() else {}
@@ -36,7 +37,8 @@ if __name__ == "__main__":
         "cap_bedrock_usd": 12.0,
         "hf_jobs_usd": 0.0,
         "cap_hf_jobs_usd": 2.0,
-        "note": "Episodes with a harness error are included; their partial token use was billed.",
+        "note": "Episode records include the ones that ended in a harness error and were re-run: "
+        "their partial token use was billed.",
     }
     Path("bench/results/spend.json").write_text(json.dumps(doc, indent=1))
     print(json.dumps(doc, indent=1))

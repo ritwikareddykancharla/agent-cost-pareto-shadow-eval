@@ -1,0 +1,33 @@
+{
+ "components": {
+  "pilot": {
+   "usd": 0.4522,
+   "episodes": 50
+  },
+  "pareto grid (9 configurations)": {
+   "usd": 8.3627,
+   "episodes": 3452
+  },
+  "candidate offline run": {
+   "usd": 0.1867,
+   "episodes": 138
+  },
+  "live shadow run, candidate without the date": {
+   "usd": 0.0476,
+   "episodes": 32
+  },
+  "live shadow run, A/A control": {
+   "usd": 0.4061,
+   "episodes": 434
+  },
+  "smoke checks (estimated)": {
+   "usd": 0.002,
+   "episodes": 0
+  }
+ },
+ "total_bedrock_usd": 9.4573,
+ "cap_bedrock_usd": 12.0,
+ "hf_jobs_usd": 0.0,
+ "cap_hf_jobs_usd": 2.0,
+ "note": "Episode records include the ones that ended in a harness error and were re-run: their partial token use was billed."
+}
